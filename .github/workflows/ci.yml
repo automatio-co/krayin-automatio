@@ -1,0 +1,61 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  krayin:
+    name: Krayin ${{ matrix.krayin }} on PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { krayin: "2.1.5", php: "8.2" }
+          - { krayin: "2.2.9", php: "8.4" }
+    env:
+      AUTOMATIO_BASE_URL: http://127.0.0.1:8099/api/v1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: package
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, mbstring, gd, curl, zip, intl, bcmath, calendar, imap
+          tools: composer:v2
+      - name: Set up Krayin
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e "CREATE DATABASE krayin CHARACTER SET utf8mb4"
+          curl -fsSL https://github.com/krayin/laravel-crm/archive/refs/tags/v${{ matrix.krayin }}.tar.gz | tar xz
+          mv laravel-crm-${{ matrix.krayin }} krayin && cd krayin
+          composer install --no-dev --no-interaction --no-progress --no-scripts
+          sed "s/^APP_DEBUG=.*/APP_DEBUG=false/; s/^DB_DATABASE=.*/DB_DATABASE=krayin/; s/^DB_PASSWORD=.*/DB_PASSWORD=root/; s#^APP_URL=.*#APP_URL=http://127.0.0.1:8017#" .env.example > .env
+          php artisan key:generate --force
+          php artisan migrate --force
+          php artisan db:seed --force
+          touch storage/installed
+      - name: Add the package
+        run: |
+          cd krayin
+          composer config repositories.automatio '{"type":"path","url":"../package"}'
+          composer require automatio/krayin:@dev --no-interaction --no-progress --no-audit --update-no-dev
+          php ../package/tests/demo.php .
+      - name: The package in a real browser
+        run: |
+          (node package/tests/fake-api.mjs > api.log 2>&1 &)
+          (cd krayin/public && PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8017 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > ../../serve.log 2>&1 &)
+          sleep 2
+          mkdir browser && cp package/tests/browser.mjs browser && cd browser
+          npm init -y > /dev/null && npm install playwright@1 && npx playwright install --with-deps chromium
+          node browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.krayin }}
+          path: |
+            browser/shots
+            serve.log

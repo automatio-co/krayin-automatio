@@ -1,0 +1,57 @@
+<?php
+
+return [
+    'acl' => [
+        'ask' => 'Automatio: ask beside a record',
+        'settings' => 'Automatio: API key',
+    ],
+
+    'panel' => [
+        'title' => 'Ask Automatio',
+        'intro' => 'An AI agent opens real web pages and answers with the addresses it used.',
+        'no-key' => 'An API key is missing.',
+        'set-up' => 'Set it up',
+        'ask-admin' => 'Ask an administrator to add it under Settings, Automatio.',
+        'take' => 'Add the company',
+        'take-info' => 'Puts this into the question: :company',
+
+        'research' => 'Ask a question',
+        'check' => 'Check a text',
+        'read' => 'Read a page',
+        'researchHint' => 'For example: what does this company sell, and where are its offices? The agent sees only what you write here.',
+        'checkHint' => 'Paste the text whose statements should be checked.',
+        'readHint' => 'https://example.com/page',
+        'start' => 'Ask',
+        'starting' => 'Sending the question',
+        'working' => 'The agent is working. This can take a few minutes. You can leave this page and come back.',
+        'reading' => 'Reading the page',
+        'lost' => 'The connection was lost. The task keeps running.',
+        'again' => 'Try again',
+        'copy' => 'Copy',
+        'copied' => 'Copied',
+        'save' => 'Save as a note',
+        'saving' => 'Saving',
+        'saved' => 'Saved as a note.',
+        'not-saved' => 'The note could not be saved.',
+        'fresh' => 'New question',
+        'credits' => 'credits used',
+        'note' => 'Written by an AI agent. Check it before you use it.',
+    ],
+
+    'settings' => [
+        'title' => 'Automatio',
+        'info' => 'Ask an AI agent beside a lead or a person',
+        'key' => 'API key',
+        'key-info' => 'Make a key in Automatio: tick "Agent runs", limit it to "Web & SEO" and "Browser", and set a spend budget. An account is free to start with 1,000 credits, no card.',
+        'make-key' => 'Make a key',
+        'stored' => 'A key is stored, encrypted. It is never shown again. Type a new one to replace it.',
+        'who' => 'Everyone with the right "Automatio: ask beside a record" uses this key and its credits.',
+        'sent' => 'Only what a person writes in the panel is sent to Automatio, not the record.',
+        'save' => 'Check and save',
+        'remove' => 'Remove the key',
+        'saved' => 'The key works and is saved.',
+        'removed' => 'The key is removed.',
+        'empty' => 'Paste the key first.',
+        'no-agent' => 'This key cannot run tasks. Tick "Agent runs" on the key in Automatio.',
+    ],
+];
